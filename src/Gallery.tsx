@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Artwork } from "./types";
-import { CATEGORIES, useArtworks } from "./data";
+import { useArtworks } from "./data";
 import { Lightbox } from "./Lightbox";
 
 export function Card({ a }: { a: Artwork }) {
@@ -20,7 +20,7 @@ export default function Gallery() {
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const cats = useMemo(() => CATEGORIES.filter((c) => items?.some((a) => a.category === c)), [items]);
+  const cats = useMemo(() => [...new Set((items ?? []).map((a) => a.category))], [items]);
   const list = useMemo(
     () => (items ?? []).filter((a) => (cat === "All" || a.category === cat) && a.title.toLowerCase().includes(q.trim().toLowerCase())),
     [items, cat, q]

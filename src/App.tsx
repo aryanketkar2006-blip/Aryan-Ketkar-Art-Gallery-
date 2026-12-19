@@ -4,6 +4,7 @@ import Home from "./Home";
 import Gallery from "./Gallery";
 import { site } from "./config";
 import { isSample } from "./data";
+import { backendReady } from "./lib/supabase";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -39,7 +40,7 @@ export default function App() {
       <Nav />
       <ScrollManager />
       <Routes><Route path="/" element={<Home />} /><Route path="/gallery" element={<Gallery />} /><Route path="*" element={<main className="sec wrap"><h1 className="h2">Page not found</h1><p><Link to="/">Back to the home page</Link></p></main>} /></Routes>
-      <footer className="foot"><div className="wrap">© {new Date().getFullYear()} Aryan. All drawings on this site are original work by Aryan. Please don’t reuse them without permission.</div></footer>
+      <footer className="foot"><div className="wrap">© {new Date().getFullYear()} Aryan. All drawings on this site are original work by Aryan. Please don’t reuse them without permission.{backendReady && " Reactions use a random anonymous ID stored in your browser. No email, no tracking."}</div></footer>
     </>
   );
 }

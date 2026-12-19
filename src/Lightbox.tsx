@@ -1,23 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { Artwork } from "./types";
-import { REACTIONS } from "./config";
-
-// Stage 1: reactions are shown but switched off. Nothing is faked; Stage 2 connects the real database.
-function Reactions() {
-  return (
-    <div className="react">
-      <div className="react-row" role="group" aria-label="Reactions">
-        {REACTIONS.map((r) => (
-          <button key={r.key} className="chip" disabled title={r.label}>
-            <span aria-hidden="true">{r.emoji}</span><span className="sr">{r.label}</span>
-          </button>
-        ))}
-      </div>
-      <p className="note">Reactions switch on once the gallery is connected to its database.</p>
-    </div>
-  );
-}
+import Reactions from "./Reactions";
 
 export function Lightbox({ items }: { items: Artwork[] }) {
   const [sp] = useSearchParams();
@@ -71,7 +55,7 @@ export function Lightbox({ items }: { items: Artwork[] }) {
           <h2>{a.title}</h2>
           {a.description && <p>{a.description}</p>}
           {meta && <p className="note">{meta}</p>}
-          <Reactions />
+          <Reactions artworkId={a.id} />
           {items.length > 1 && (
             <div className="lb-nav">
               <button className="chip" onClick={() => go(-1)}>Previous</button>

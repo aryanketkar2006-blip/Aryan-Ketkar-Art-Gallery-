@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Artwork } from "./types";
+import { backendReady, supabase } from "./lib/supabase";
 
 // Stage 1: clearly-labelled SAMPLE data. Stage 2 replaces getArtworks() with real Supabase reads.
-export const isSample = true;
+export const isSample = !backendReady;
 export const CATEGORIES = ["Portraits", "Animals", "Nature", "Still Life", "Other"];
 
 const ph = (w: number, h: number, n: number) => {
@@ -22,7 +23,22 @@ const SAMPLE: Artwork[] = dims.map(([w, h, category, featured], i) => ({
   alt: `Placeholder image ${i + 1}`, featured,
 }));
 
-export async function getArtworks(): Promise<Artwork[]> { return SAMPLE; }
+export async function getArtworks(): Promise<Artwork[]> {
+  if (!supabase) return SAMPLE;
+  const { data, error } = await supabase
+    .from("artworks")
+    .select("id,title,description,medium,year,image_path,thumb_path,width,height,alt_text,featured,categories(name)")
+    .eq("published", true).order("sort_order").order("created_at", { ascending: false });
+  if (error) throw error;
+  const sb = supabase;
+  const url = (p: string) => sb.storage.from("artworks").getPublicUrl(p).data.publicUrl;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (data ?? []).map((r: any) => ({
+    id: r.id, title: r.title, description: r.description ?? undefined, medium: r.medium ?? undefined, year: r.year ?? undefined,
+    category: r.categories?.name ?? "Other", src: url(r.image_path), thumb: url(r.thumb_path ?? r.image_path),
+    width: r.width, height: r.height, alt: r.alt_text || r.title, featured: r.featured,
+  }));
+}
 
 export function useArtworks() {
   const [items, setItems] = useState<Artwork[] | null>(null);
