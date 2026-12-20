@@ -3,9 +3,10 @@ import PixelScene from "./PixelScene";
 import { Card } from "./Gallery";
 import { Lightbox } from "./Lightbox";
 import { useArtworks } from "./data";
-import { site } from "./config";
+import { useSettings } from "./lib/settings";
 
 function Contact() {
+  const site = useSettings();
   const ok = /^\d{8,15}$/.test(site.whatsappNumber);
   const href = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
   return (
@@ -21,6 +22,7 @@ function Contact() {
 }
 
 export default function Home() {
+  const site = useSettings();
   const { items, error } = useArtworks();
   const all = items ?? [];
   const flagged = all.filter((a) => a.featured);
