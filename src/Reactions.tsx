@@ -8,6 +8,7 @@ export default function Reactions({ artworkId }: { artworkId: string }) {
   const [mine, setMine] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [ok, setOk] = useState("");
   const load = useCallback(async () => {
     if (!supabase) return;
     const [c, m] = await Promise.all([
@@ -21,11 +22,11 @@ export default function Reactions({ artworkId }: { artworkId: string }) {
   useEffect(() => { setCounts({}); setMine(null); setErr(""); load().catch(() => setErr("Reactions couldn’t be loaded right now.")); }, [load]);
   const tap = async (key: string) => {
     if (!supabase || busy) return;
-    setBusy(true); setErr("");
+    setBusy(true); setErr(""); setOk("");
     const ids = { p_artwork: artworkId, p_visitor: visitorId() };
     const { error } = mine === key ? await supabase.rpc("unreact", ids) : await supabase.rpc("react", { ...ids, p_reaction: key });
     if (error) setErr("Your reaction wasn’t saved. Please try again in a moment.");
-    else await load().catch(() => setErr("Saved, but the totals couldn’t refresh."));
+    else { setOk(mine === key ? "Reaction removed." : "Reaction saved."); await load().catch(() => setErr("Saved, but the totals couldn’t refresh.")); }
     setBusy(false);
   };
   return (
@@ -39,6 +40,7 @@ export default function Reactions({ artworkId }: { artworkId: string }) {
       </div>
       {!supabase && <p className="note">Reactions switch on once the gallery is connected to its database.</p>}
       {err && <p className="note" role="alert">{err}</p>}
+      <p className="sr" role="status">{ok}</p>
     </div>
   );
 }

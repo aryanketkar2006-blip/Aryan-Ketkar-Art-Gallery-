@@ -26,7 +26,7 @@ export default function Gallery() {
     [items, cat, q]
   );
   return (
-    <main className="sec wrap">
+    <main id="main" className="sec wrap">
       <h1 className="h2">Full gallery</h1>
       <div className="tools">
         <div className="chips" role="group" aria-label="Filter by category">

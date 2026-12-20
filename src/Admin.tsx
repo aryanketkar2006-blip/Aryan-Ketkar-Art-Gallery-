@@ -29,11 +29,12 @@ export default function Admin() {
     setState(ok ? "in" : "denied");
   }, []);
   useEffect(() => { if (supabase) check(); }, [check]);
+  useEffect(() => { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); return () => m.remove(); }, []);
   const out = async () => { await sb.auth.signOut(); setState("out"); };
-  if (!supabase) return <main className="sec wrap"><h1 className="h2">Admin</h1><p>Connect Supabase first (docs/SUPABASE_SETUP.md).</p></main>;
-  if (state === "load") return <main className="sec wrap"><p className="note">Loading…</p></main>;
+  if (!supabase) return <main id="main" className="sec wrap"><h1 className="h2">Admin</h1><p>Connect Supabase first (docs/SUPABASE_SETUP.md).</p></main>;
+  if (state === "load") return <main id="main" className="sec wrap"><p className="note">Loading…</p></main>;
   if (state === "out") return <Login onDone={check} />;
-  if (state === "denied") return <main className="sec wrap"><h1 className="h2">Not allowed</h1><p>This account isn’t the gallery admin.</p><button className="btn alt" onClick={out}>Sign out</button></main>;
+  if (state === "denied") return <main id="main" className="sec wrap"><h1 className="h2">Not allowed</h1><p>This account isn’t the gallery admin.</p><button className="btn alt" onClick={out}>Sign out</button></main>;
   return <Panel onOut={out} />;
 }
 
@@ -45,7 +46,7 @@ function Login({ onDone }: { onDone: () => void }) {
     if (error) setMsg("Email or password is incorrect."); else onDone();
   };
   return (
-    <main className="sec wrap adm narrow"><h1 className="h2">Admin sign in</h1>
+    <main id="main" className="sec wrap adm narrow"><h1 className="h2">Admin sign in</h1>
       <form onSubmit={go}>
         <label>Email<input name="email" type="email" autoComplete="username" required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
@@ -66,10 +67,10 @@ function Panel({ onOut }: { onOut: () => void }) {
   }, []);
   useEffect(() => { load(); }, [load]);
   return (
-    <main className="sec wrap adm">
+    <main id="main" className="sec wrap adm">
       <h1 className="h2">Gallery admin</h1>
       <div className="tabs">
-        {[["list", "Drawings"], ["add", "Add drawing"], ["cats", "Categories"], ["site", "Site text and photo"]].map(([k, l]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {[["list", "Drawings"], ["add", "Add drawing"], ["cats", "Categories"], ["site", "Site text and photo"], ["backup", "Backup"]].map(([k, l]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}
         <button className="chip" onClick={onOut}>Sign out</button>
       </div>
       {err && <p className="note" role="alert">{err}</p>}
@@ -77,6 +78,7 @@ function Panel({ onOut }: { onOut: () => void }) {
       {tab === "add" && <AddForm cats={cats} onDone={load} />}
       {tab === "cats" && <Cats cats={cats} onDone={load} />}
       {tab === "site" && <SiteForm />}
+      {tab === "backup" && <Backup />}
     </main>
   );
 }
@@ -220,5 +222,27 @@ function SiteForm() {
       <div className="acts"><button type="button" className="btn alt sm" onClick={() => setD({ ...d, steps: [...d.steps, { title: "", text: "" }] })}>Add a step</button></div>
       <p><button className="btn">Save</button></p>{note && <p className="note" role="status">{note}</p>}
     </form>
+  );
+}
+
+function Backup() {
+  const [msg, setMsg] = useState("");
+  const run = async () => {
+    setMsg("Preparing…");
+    const [c, a, s] = await Promise.all([sb.from("categories").select("*"), sb.from("artworks").select("*"), sb.from("site_settings").select("*")]);
+    const err = c.error || a.error || s.error;
+    if (err) return setMsg("Couldn’t export: " + em(err));
+    const data = { exported_at: new Date().toISOString(), categories: c.data, site_settings: s.data,
+      artworks: (a.data as Row[]).map((r) => ({ ...r, image_url: pub("artworks", r.image_path), thumb_url: r.thumb_path ? pub("artworks", r.thumb_path) : null })) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const el = document.createElement("a"); el.href = url; el.download = `gallery-backup-${new Date().toISOString().slice(0, 10)}.json`; el.click(); URL.revokeObjectURL(url);
+    setMsg("Downloaded. Store it somewhere other than this computer too (a cloud drive, or email it to yourself).");
+  };
+  return (
+    <div className="narrow">
+      <p>Free Supabase projects have no automatic backups. This downloads a file with all your drawing details, categories and site text, plus the address of every image.</p>
+      <p className="note">It doesn’t contain the image files themselves, so keep your original drawing photos safe on your own computer. Do this once a month.</p>
+      <button className="btn" onClick={run}>Download data backup</button>{msg && <p className="note" role="status">{msg}</p>}
+    </div>
   );
 }

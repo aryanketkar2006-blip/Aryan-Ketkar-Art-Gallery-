@@ -4,11 +4,12 @@ import { Card } from "./Gallery";
 import { Lightbox } from "./Lightbox";
 import { useArtworks } from "./data";
 import { useSettings } from "./lib/settings";
+import { validWa, waLink } from "./lib/whatsapp";
 
 function Contact() {
   const site = useSettings();
-  const ok = /^\d{8,15}$/.test(site.whatsappNumber);
-  const href = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
+  const ok = validWa(site.whatsappNumber);
+  const href = waLink(site.whatsappNumber, site.whatsappMessage);
   return (
     <section className="sec alt" id="contact">
       <div className="wrap narrow">
@@ -28,7 +29,7 @@ export default function Home() {
   const flagged = all.filter((a) => a.featured);
   const featured = (flagged.length ? flagged : all).slice(0, site.featuredCount);
   return (
-    <main id="top">
+    <main id="main" tabIndex={-1}>
       <section className="hero">
         <PixelScene />
         <div className="wrap hero-copy">
