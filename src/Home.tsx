@@ -43,7 +43,7 @@ export default function Home() {
         <div className="about">
           <div className="photo">{site.profileImage ? <img src={site.profileImage} alt="Aryan" /> : <p className="note">Your photo goes here. You’ll change it from the admin panel.</p>}</div>
           <div>
-            <h2>About the artist</h2>
+            <h2>About me</h2>
             <p>{site.about || "[Placeholder] Tell visitors who you are, how you started drawing and what you like to draw. This text will be editable in the admin panel."}</p>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function Home() {
 
       {site.process.length > 0 && (
         <section className="sec wrap" id="process">
-          <h2>How I draw</h2>
+          <h2>Extra Information</h2>
           <ol className="steps">{site.process.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
         </section>
       )}
